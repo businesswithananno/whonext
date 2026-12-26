@@ -31,11 +31,10 @@ function clean(text) {
 }
 
 // ---- Chat ----
-const baseOnline = 968;
 let waiting = [];
 
 function sendOnline() {
-  io.emit('online', baseOnline + io.engine.clientsCount);
+  io.emit('online', io.engine.clientsCount);
 }
 
 function leave(socket) {
@@ -47,21 +46,39 @@ function leave(socket) {
   }
 }
 
+// দুজনের চাওয়া আর পরিচয় দুদিক থেকেই মিলতে হবে
 function match(a, b) {
   const ok = (x, y) =>
-    (x.lang === 'any' || x.lang === y.myLang) &&
-    (x.country === 'any' || x.country === y.myCountry);
+    (x.wCountry === 'any' || x.wCountry === y.country) &&
+    (x.wGender === 'any' || x.wGender === y.gender) &&
+    (x.wLang === 'any' || x.wLang === y.lang);
   return ok(a, b) && ok(b, a);
 }
 
+const str = v => (typeof v === 'string' && v.length <= 60 ? v : 'any');
+
 io.on('connection', socket => {
   socket.partner = null;
+  socket.premium = false; // পেমেন্ট সিস্টেম যোগ করলে এটা true হবে
   sendOnline();
 
   socket.on('find', data => {
-    const { lang, country, myLang, myCountry } = data || {};
+    data = data || {};
     leave(socket);
-    Object.assign(socket, { lang, country, myLang, myCountry });
+
+    socket.country = str(data.country);
+    socket.gender = str(data.gender);
+    socket.lang = str(data.lang);
+    socket.wCountry = str(data.wCountry);
+    socket.wLang = str(data.wLang);
+    socket.wGender = str(data.wGender);
+
+    // ছেলে/মেয়ে আলাদা করে বাছা শুধু পেইডদের জন্য
+    if (socket.wGender !== 'any' && !socket.premium) {
+      socket.wGender = 'any';
+      socket.emit('premium');
+    }
+
     const idx = waiting.findIndex(w => match(socket, w));
     if (idx >= 0) {
       const other = waiting.splice(idx, 1)[0];
