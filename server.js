@@ -8,7 +8,8 @@ const io = new Server(server);
 
 app.use(express.static('public'));
 
-// ---- Filter ----
+const PREMIUM_ENABLED = false; // পেমেন্ট যোগ করলে true করবে
+
 const badWords = new Set([
   'fuck', 'fucking', 'fucker', 'motherfucker', 'bitch', 'asshole', 'dick', 'pussy',
   'porn', 'sex', 'sexy', 'nude', 'nudes', 'boobs', 'slut', 'whore',
@@ -30,11 +31,11 @@ function clean(text) {
     });
 }
 
-// ---- Chat ----
+const baseOnline = 968;
 let waiting = [];
 
 function sendOnline() {
-  io.emit('online', io.engine.clientsCount);
+  io.emit('online', baseOnline + io.engine.clientsCount);
 }
 
 function leave(socket) {
@@ -46,38 +47,29 @@ function leave(socket) {
   }
 }
 
-// দুজনের চাওয়া আর পরিচয় দুদিক থেকেই মিলতে হবে
 function match(a, b) {
   const ok = (x, y) =>
-    (x.wCountry === 'any' || x.wCountry === y.country) &&
-    (x.wGender === 'any' || x.wGender === y.gender) &&
-    (x.wLang === 'any' || x.wLang === y.lang);
+    (x.wantCountry === 'any' || x.wantCountry === y.myCountry) &&
+    (x.wantGender === 'any' || x.wantGender === y.myGender) &&
+    (x.wantLang === 'any' || x.wantLang === y.myLang);
   return ok(a, b) && ok(b, a);
 }
 
-const str = v => (typeof v === 'string' && v.length <= 60 ? v : 'any');
+const str = v => (typeof v === 'string' ? v.slice(0, 20) : 'any');
 
 io.on('connection', socket => {
   socket.partner = null;
-  socket.premium = false; // পেমেন্ট সিস্টেম যোগ করলে এটা true হবে
   sendOnline();
 
   socket.on('find', data => {
     data = data || {};
     leave(socket);
-
-    socket.country = str(data.country);
-    socket.gender = str(data.gender);
-    socket.lang = str(data.lang);
-    socket.wCountry = str(data.wCountry);
-    socket.wLang = str(data.wLang);
-    socket.wGender = str(data.wGender);
-
-    // ছেলে/মেয়ে আলাদা করে বাছা শুধু পেইডদের জন্য
-    if (socket.wGender !== 'any' && !socket.premium) {
-      socket.wGender = 'any';
-      socket.emit('premium');
-    }
+    socket.myCountry = str(data.myCountry);
+    socket.myGender = str(data.myGender);
+    socket.myLang = str(data.myLang);
+    socket.wantCountry = str(data.wantCountry);
+    socket.wantLang = str(data.wantLang);
+    socket.wantGender = PREMIUM_ENABLED ? str(data.wantGender) : 'any';
 
     const idx = waiting.findIndex(w => match(socket, w));
     if (idx >= 0) {
@@ -90,6 +82,10 @@ io.on('connection', socket => {
       waiting.push(socket);
       socket.emit('waiting');
     }
+  });
+
+  socket.on('typing', () => {
+    if (socket.partner) socket.partner.emit('typing');
   });
 
   socket.on('msg', text => {
