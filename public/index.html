@@ -7,38 +7,40 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
     body { background: #d9dbd5; height: 100vh; height: 100dvh; display: flex; justify-content: center; }
-    .hidden { display: none !important; }
+    select, input, button { font-size: 15px; }
 
-    /* ---- Landing ---- */
-    #landing { width: 100%; max-width: 440px; margin: auto 14px; background: white; border-radius: 12px; box-shadow: 0 2px 14px rgba(0,0,0,0.15); overflow: hidden; }
-    #landing .top { background: #008069; color: white; padding: 22px; text-align: center; }
-    #landing .top h1 { font-size: 28px; }
-    #landing .top p { opacity: 0.9; margin-top: 4px; font-size: 14px; }
-    #landing .form { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-    label { font-size: 13px; color: #54656f; font-weight: bold; display: block; margin-bottom: 4px; }
-    select { width: 100%; padding: 11px; border: 1px solid #ccd0d4; border-radius: 8px; font-size: 15px; background: white; }
-    #enter-btn { background: #008069; color: white; border: none; border-radius: 8px; padding: 13px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    #enter-btn:hover { opacity: 0.92; }
-    .note { font-size: 12px; color: #8696a0; text-align: center; }
+    #intro { width: 100%; max-width: 420px; margin: auto; background: white; border-radius: 12px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.15); }
+    #intro h1 { color: #008069; text-align: center; margin-bottom: 4px; }
+    #intro p { text-align: center; color: #667781; margin-bottom: 18px; font-size: 14px; }
+    #intro label { display: block; font-size: 13px; color: #54656f; margin: 12px 0 4px; }
+    #intro select { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; }
+    #enter-btn { width: 100%; margin-top: 22px; padding: 13px; background: #008069; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-    /* ---- Chat ---- */
-    #app { width: 100%; max-width: 728px; height: 100%; display: flex; flex-direction: column; background: #efeae2; box-shadow: 0 0 20px rgba(0,0,0,0.15); }
+    #app { display: none; width: 100%; max-width: 728px; height: 100%; flex-direction: column; background: #efeae2; box-shadow: 0 0 20px rgba(0,0,0,0.15); }
     header { background: #008069; color: white; display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
     .avatar { width: 40px; height: 40px; border-radius: 50%; background: #dfe5e7; color: #54656f; display: flex; align-items: center; justify-content: center; font-weight: bold; }
     .title { flex: 1; }
     .title b { display: block; font-size: 18px; }
     #status { font-size: 13px; opacity: 0.85; }
+    #online { font-size: 13px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; }
     #next-btn { background: white; color: #008069; border: none; border-radius: 18px; padding: 8px 18px; font-weight: bold; cursor: pointer; }
+
     #filters { display: flex; gap: 6px; padding: 8px 10px; background: #f0f2f5; border-bottom: 1px solid #ddd; }
-    #filters div { flex: 1; min-width: 0; }
-    #filters label { font-size: 11px; margin-bottom: 2px; }
-    #filters select { padding: 7px; font-size: 13px; }
+    #filters select { flex: 1; min-width: 0; padding: 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 13px; background: white; }
+
     #ad-banner { min-height: 60px; background: #f7f5f2; border-bottom: 1px solid #ddd; display: flex; align-items: center; justify-content: center; color: #8696a0; font-size: 13px; }
     #messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
     .message { align-self: flex-start; max-width: 80%; background: white; color: #111b21; padding: 7px 10px; border-radius: 0 10px 10px 10px; box-shadow: 0 1px 1px rgba(0,0,0,0.13); font-size: 15px; overflow-wrap: anywhere; }
     .message small { float: right; font-size: 11px; color: #667781; margin: 7px 0 0 10px; }
     .message.me { align-self: flex-end; background: #d9fdd3; border-radius: 10px 0 10px 10px; }
     .message.info { align-self: center; background: #fff5c4; border-radius: 8px; font-size: 13px; color: #54656f; margin: 6px 0; }
+
+    .typing { display: flex; gap: 4px; padding: 12px 14px; }
+    .typing span { width: 7px; height: 7px; background: #8696a0; border-radius: 50%; animation: bounce 1.2s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-6px); opacity: 1; } }
+
     #controls { display: flex; gap: 8px; padding: 8px 10px; }
     #msg-input { flex: 1; min-width: 0; border: none; border-radius: 24px; padding: 12px 18px; font-size: 16px; outline: none; }
     #send-btn { width: 46px; height: 46px; border: none; border-radius: 50%; background: #008069; color: white; font-size: 20px; cursor: pointer; }
@@ -46,48 +48,38 @@
 </head>
 <body>
 
-  <!-- ===== শুরুর পেজ ===== -->
-  <div id="landing">
-    <div class="top">
-      <h1>WhoNext</h1>
-      <p>Chat with strangers around the world</p>
-    </div>
-    <div class="form">
-      <div><label>Your country</label><select id="my-country"></select></div>
-      <div>
-        <label>Your gender</label>
-        <select id="my-gender">
-          <option value="">Select...</option>
-          <option value="male">Male</option>
-          <option value="female">Female</option>
-          <option value="other">Other</option>
-        </select>
-      </div>
-      <div><label>Your language</label><select id="my-lang"></select></div>
-      <button id="enter-btn">Enter</button>
-      <p class="note">By entering you confirm that you are 18 or older.</p>
-    </div>
+  <div id="intro">
+    <h1>WhoNext</h1>
+    <p>Tell us about yourself to start chatting</p>
+    <label>Your country</label>
+    <select id="my-country"></select>
+    <label>Your gender</label>
+    <select id="my-gender">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+      <option value="other">Other</option>
+    </select>
+    <label>Your language</label>
+    <select id="my-lang"></select>
+    <button id="enter-btn">Enter</button>
   </div>
 
-  <!-- ===== চ্যাট পেজ ===== -->
-  <div id="app" class="hidden">
+  <div id="app">
     <header>
       <div class="avatar">?</div>
       <div class="title"><b>WhoNext</b><span id="status">connecting...</span></div>
+      <span id="online">● 968 online</span>
       <button id="next-btn">Next</button>
     </header>
 
     <div id="filters">
-      <div><label>Country</label><select id="f-country"></select></div>
-      <div>
-        <label>Gender</label>
-        <select id="f-gender">
-          <option value="any">Random (Free)</option>
-          <option value="male">Male 🔒</option>
-          <option value="female">Female 🔒</option>
-        </select>
-      </div>
-      <div><label>Language</label><select id="f-lang"></select></div>
+      <select id="want-country"></select>
+      <select id="want-gender">
+        <option value="any">Random (Free)</option>
+        <option value="male">Male (Premium)</option>
+        <option value="female">Female (Premium)</option>
+      </select>
+      <select id="want-lang"></select>
     </div>
 
     <div id="ad-banner">Advertisement Space</div>
@@ -101,62 +93,85 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    // ---------- দেশ ও ভাষার তালিকা ----------
-    const CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PS PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
-
-    let regionNames = null;
-    try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
-    const COUNTRIES = CODES
-      .map(c => { try { return (regionNames && regionNames.of(c)) || c; } catch (e) { return c; } })
-      .sort((a, b) => a.localeCompare(b));
-
-    const LANGUAGES = [
-      'English', 'Bengali', 'Hindi', 'Urdu', 'Spanish', 'French', 'Arabic', 'Portuguese', 'Russian',
-      'Indonesian', 'Malay', 'German', 'Japanese', 'Korean', 'Chinese (Mandarin)', 'Cantonese',
-      'Turkish', 'Vietnamese', 'Thai', 'Tamil', 'Telugu', 'Marathi', 'Gujarati', 'Punjabi',
-      'Kannada', 'Malayalam', 'Odia', 'Assamese', 'Nepali', 'Sinhala', 'Italian', 'Persian',
-      'Polish', 'Ukrainian', 'Dutch', 'Greek', 'Romanian', 'Hungarian', 'Czech', 'Swedish',
-      'Norwegian', 'Danish', 'Finnish', 'Hebrew', 'Swahili', 'Filipino', 'Burmese', 'Khmer',
-      'Pashto', 'Amharic', 'Hausa', 'Yoruba', 'Zulu', 'Afrikaans', 'Bulgarian', 'Serbian', 'Croatian'
+    const languages = [
+      ['en','English'],['bn','বাংলা (Bengali)'],['hi','हिन्दी (Hindi)'],['ur','اردو (Urdu)'],
+      ['es','Español (Spanish)'],['fr','Français (French)'],['ar','العربية (Arabic)'],
+      ['zh','中文 (Chinese)'],['pt','Português (Portuguese)'],['ru','Русский (Russian)'],
+      ['ja','日本語 (Japanese)'],['de','Deutsch (German)'],['ko','한국어 (Korean)'],
+      ['tr','Türkçe (Turkish)'],['it','Italiano (Italian)'],['id','Bahasa Indonesia'],
+      ['ms','Bahasa Melayu (Malay)'],['vi','Tiếng Việt (Vietnamese)'],['th','ไทย (Thai)'],
+      ['fa','فارسی (Persian)'],['ta','தமிழ் (Tamil)'],['te','తెలుగు (Telugu)'],
+      ['mr','मराठी (Marathi)'],['gu','ગુજરાતી (Gujarati)'],['pa','ਪੰਜਾਬੀ (Punjabi)'],
+      ['ne','नेपाली (Nepali)'],['si','සිංහල (Sinhala)'],['pl','Polski (Polish)'],
+      ['uk','Українська (Ukrainian)'],['nl','Nederlands (Dutch)'],['el','Ελληνικά (Greek)'],
+      ['he','עברית (Hebrew)'],['sw','Kiswahili (Swahili)'],['fil','Filipino'],
+      ['ro','Română (Romanian)'],['sv','Svenska (Swedish)']
     ];
 
-    function fill(select, list, firstValue, firstLabel) {
-      select.innerHTML = '';
-      const first = document.createElement('option');
-      first.value = firstValue;
-      first.textContent = firstLabel;
-      select.appendChild(first);
-      list.forEach(item => {
-        const o = document.createElement('option');
-        o.value = item;
-        o.textContent = item;
-        select.appendChild(o);
-      });
+    function getCountries() {
+      const dn = new Intl.DisplayNames(['en'], { type: 'region' });
+      const skip = new Set(['ZZ','EU','UN','EZ','XA','XB','QO','AC','CP','DG','EA','IC','TA']);
+      const list = [];
+      const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for (const a of A) for (const b of A) {
+        const code = a + b;
+        if (skip.has(code)) continue;
+        try {
+          const name = dn.of(code);
+          if (name && name !== code) list.push([code, name]);
+        } catch (e) {}
+      }
+      return list.sort((x, y) => x[1].localeCompare(y[1]));
     }
 
+    function fill(select, items, anyLabel) {
+      select.innerHTML = '';
+      if (anyLabel) select.add(new Option(anyLabel, 'any'));
+      items.forEach(([v, n]) => select.add(new Option(n, v)));
+    }
+
+    const countries = getCountries();
     const myCountry = document.getElementById('my-country');
     const myGender = document.getElementById('my-gender');
     const myLang = document.getElementById('my-lang');
-    const fCountry = document.getElementById('f-country');
-    const fGender = document.getElementById('f-gender');
-    const fLang = document.getElementById('f-lang');
+    const wantCountry = document.getElementById('want-country');
+    const wantGender = document.getElementById('want-gender');
+    const wantLang = document.getElementById('want-lang');
 
-    fill(myCountry, COUNTRIES, '', 'Select...');
-    fill(myLang, LANGUAGES, '', 'Select...');
-    fill(fCountry, COUNTRIES, 'any', 'Any country');
-    fill(fLang, LANGUAGES, 'any', 'Any language');
+    fill(myCountry, countries);
+    fill(myLang, languages);
+    fill(wantCountry, countries, 'Any country');
+    fill(wantLang, languages, 'Any language');
+    myCountry.value = 'IN';
 
-    // ---------- চ্যাট ----------
-    const IS_PREMIUM = false; // পেমেন্ট সিস্টেম যোগ করলে এটা বদলাবে
     const socket = io();
     const messages = document.getElementById('messages');
     const input = document.getElementById('msg-input');
     const statusText = document.getElementById('status');
+    const onlineText = document.getElementById('online');
     let matched = false;
     let entered = false;
-    let me = {};
+    let typingTimer = null;
+    let lastTypingSent = 0;
+    let typingEl = null;
+
+    function removeTyping() {
+      clearTimeout(typingTimer);
+      if (typingEl) { typingEl.remove(); typingEl = null; }
+    }
+
+    function showTyping() {
+      removeTyping();
+      typingEl = document.createElement('div');
+      typingEl.className = 'message typing';
+      typingEl.innerHTML = '<span></span><span></span><span></span>';
+      messages.appendChild(typingEl);
+      messages.scrollTop = messages.scrollHeight;
+      typingTimer = setTimeout(removeTyping, 2000);
+    }
 
     function add(text, type) {
+      removeTyping();
       const div = document.createElement('div');
       div.className = 'message ' + (type || '');
       div.textContent = text;
@@ -170,16 +185,16 @@
     }
 
     function find() {
-      if (!entered) return;
       matched = false;
+      removeTyping();
       messages.innerHTML = '';
       socket.emit('find', {
-        country: me.country,
-        gender: me.gender,
-        lang: me.lang,
-        wCountry: fCountry.value,
-        wGender: fGender.value,
-        wLang: fLang.value
+        myCountry: myCountry.value,
+        myGender: myGender.value,
+        myLang: myLang.value,
+        wantCountry: wantCountry.value,
+        wantGender: wantGender.value,
+        wantLang: wantLang.value
       });
     }
 
@@ -192,35 +207,29 @@
     }
 
     document.getElementById('enter-btn').addEventListener('click', () => {
-      if (!myCountry.value || !myGender.value || !myLang.value) {
-        alert('Please select your country, gender and language.');
-        return;
-      }
-      me = { country: myCountry.value, gender: myGender.value, lang: myLang.value };
       entered = true;
-      document.getElementById('landing').classList.add('hidden');
-      document.getElementById('app').classList.remove('hidden');
+      document.getElementById('intro').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
       find();
     });
 
-    // ছেলে/মেয়ে ফিল্টার এখন লক
-    fGender.addEventListener('change', () => {
-      if (fGender.value !== 'any' && !IS_PREMIUM) {
-        fGender.value = 'any';
-        add('Choosing Male or Female is a Premium feature (coming soon).', 'info');
+    wantGender.addEventListener('change', () => {
+      if (wantGender.value !== 'any') {
+        alert('Choosing male or female is a Premium feature. It is coming soon!');
+        wantGender.value = 'any';
       }
     });
 
-    socket.on('connect', find);
-    socket.on('online', n => { if (!matched) statusText.textContent = n + ' online'; });
-    socket.on('waiting', () => { statusText.textContent = 'searching...'; add('Looking for a stranger...', 'info'); });
+    socket.on('connect', () => { if (entered) find(); });
+    socket.on('online', n => { onlineText.textContent = '● ' + n + ' online'; });
+    socket.on('waiting', () => { statusText.textContent = 'searching...'; add('Waiting for a stranger...', 'info'); });
     socket.on('matched', () => {
       matched = true;
       statusText.textContent = 'Stranger is online';
       messages.innerHTML = '';
       add('You are now connected. Say hi!', 'info');
     });
-    socket.on('premium', () => add('Gender filter is Premium only. Searching randomly.', 'info'));
+    socket.on('typing', showTyping);
     socket.on('msg', text => add(text));
     socket.on('sent', text => add(text, 'me'));
     socket.on('left', () => { matched = false; statusText.textContent = 'offline'; add('Stranger left. Press Next.', 'info'); });
@@ -229,6 +238,13 @@
     document.getElementById('next-btn').addEventListener('click', find);
     document.getElementById('send-btn').addEventListener('click', send);
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) send(); });
+    input.addEventListener('input', () => {
+      const now = Date.now();
+      if (matched && now - lastTypingSent > 1000) {
+        socket.emit('typing');
+        lastTypingSent = now;
+      }
+    });
   </script>
 </body>
 </html>
