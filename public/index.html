@@ -18,7 +18,7 @@
 
     #app { display: none; width: 100%; max-width: 728px; height: 100%; flex-direction: column; background: #efeae2; box-shadow: 0 0 20px rgba(0,0,0,0.15); }
     header { background: #008069; color: white; display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
-    .avatar { width: 40px; height: 40px; border-radius: 50%; background: #dfe5e7; color: #54656f; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: #dfe5e7; object-fit: cover; flex-shrink: 0; }
     .title { flex: 1; }
     .title b { display: block; font-size: 18px; }
     #status { font-size: 13px; opacity: 0.85; }
@@ -66,9 +66,9 @@
 
   <div id="app">
     <header>
-      <div class="avatar">?</div>
+      <img class="avatar" src="logo.png" alt="WhoNext">
       <div class="title"><b>WhoNext</b><span id="status">connecting...</span></div>
-      <span id="online">● 968 online</span>
+      <span id="online">● ... online</span>
       <button id="next-btn">Next</button>
     </header>
 
